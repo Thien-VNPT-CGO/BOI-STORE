@@ -138,6 +138,19 @@ export const AdminApp: React.FC<AdminAppProps> = ({
     }
   };
 
+  const handleChangePosition = async (id: string, position: string) => {
+    try {
+      await apiRequest(`/api/admin/employees/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ position }),
+      });
+      await fetchOverview();
+      showToast(`Đã cập nhật chức vụ thành "${position}".`);
+    } catch (err: any) {
+      showToast(err.message);
+    }
+  };
+
   const handleAdminResetPin = async (id: string, fullName: string) => {
     try {
       const res = await apiRequest<{ ok: boolean; newPin: string }>(
@@ -492,14 +505,15 @@ export const AdminApp: React.FC<AdminAppProps> = ({
                     className="px-3.5 py-3 rounded-2xl border border-zinc-200 text-sm font-semibold outline-none focus:border-[#C4161C]"
                     required
                   />
-                  <input
-                    type="text"
+                  <select
                     value={empPosition}
                     onChange={(e) => setEmpPosition(e.target.value)}
-                    placeholder="Chức vụ (VD: Nhân viên Sale)"
-                    className="px-3.5 py-3 rounded-2xl border border-zinc-200 text-sm font-semibold outline-none focus:border-[#C4161C]"
+                    className="px-3.5 py-3 rounded-2xl border border-zinc-200 text-sm font-semibold outline-none focus:border-[#C4161C] bg-white"
                     required
-                  />
+                  >
+                    <option value="Nhân viên Sale">Nhân viên Sale</option>
+                    <option value="Nhân viên đóng hàng">Nhân viên đóng hàng</option>
+                  </select>
                 </div>
                 <div className="flex justify-end gap-2">
                   <button
@@ -534,9 +548,19 @@ export const AdminApp: React.FC<AdminAppProps> = ({
                         </span>
                         <h3 className="text-sm font-extrabold text-zinc-900">{emp.fullName}</h3>
                       </div>
-                      <p className="text-xs text-zinc-500 mt-1">
-                        {emp.position} • SĐT: <strong className="text-zinc-800">{emp.phone}</strong>
-                      </p>
+                      <div className="flex flex-wrap items-center gap-2 mt-1.5">
+                        <select
+                          value={emp.position}
+                          onChange={(e) => handleChangePosition(emp.id, e.target.value)}
+                          className="text-xs font-semibold text-zinc-700 bg-zinc-100 rounded-lg px-2 py-1 border border-zinc-200 outline-none focus:border-[#C4161C]"
+                        >
+                          <option value="Nhân viên Sale">Nhân viên Sale</option>
+                          <option value="Nhân viên đóng hàng">Nhân viên đóng hàng</option>
+                        </select>
+                        <span className="text-xs text-zinc-500">
+                          SĐT: <strong className="text-zinc-800">{emp.phone}</strong>
+                        </span>
+                      </div>
                     </div>
                     <span
                       className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${
