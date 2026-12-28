@@ -16,8 +16,7 @@ Environment=NODE_ENV=production
 Environment=HOST=127.0.0.1
 Environment=PORT=__PORT__
 Environment=DATA_DIR=__DATA_DIR__
-# Production: DB moi chi tao tai khoan Admin, khong tao nhan vien / ca lam mau
-Environment=SEED_DEMO=false
+# DB moi luon khoi tao sach: chi co tai khoan Admin, khong co du lieu mau
 ExecStart=__NODE_BIN__ __APP_DIR__/server/index.js
 Restart=always
 RestartSec=3

@@ -1,0 +1,13 @@
+# /etc/systemd/system/boi-store-autodeploy.timer
+# Kiem tra commit moi nhanh vps moi 1 phut de tu dong deploy Boi Store HR.
+# Xem lich: systemctl list-timers --all | grep boi-store
+[Unit]
+Description=Kiem tra commit moi nhanh vps moi 1 phut de tu dong deploy Boi Store HR
+
+[Timer]
+OnCalendar=*-*-* *:*:00
+AccuracySec=5s
+Unit=boi-store-autodeploy.service
+
+[Install]
+WantedBy=timers.target

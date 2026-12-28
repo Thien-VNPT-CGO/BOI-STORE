@@ -45,6 +45,7 @@ Nhánh **`vps`** chứa cấu hình triển khai production:
 - Thư mục dữ liệu thật: `/var/lib/boi-store` (không nằm trong mã nguồn, không bị ghi đè khi deploy)
 - Service: `boi-store.service` (systemd), cổng nội bộ `127.0.0.1:3001`
 - Reverse proxy: Nginx + HTTPS Let's Encrypt
+- **Tự động deploy:** chỉ cần `git push origin vps`, VPS kiểm tra nhánh `vps` mỗi phút (`boi-store-autodeploy.timer`) và tự build + khởi động lại trong khoảng 1 phút. Dữ liệu thật không bị ảnh hưởng.
 
 Xem hướng dẫn chi tiết trong `deploy/HUONG_DAN_TRIEN_KHAI_VPS.md` trên nhánh `vps`.
 

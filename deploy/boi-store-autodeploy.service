@@ -1,0 +1,16 @@
+# /etc/systemd/system/boi-store-autodeploy.service
+# Chay 1 lan moi phut (theo timer boi-store-autodeploy.timer):
+# kiem tra nhanh vps tren GitHub, neu co commit moi thi goi deploy-vps.sh.
+[Unit]
+Description=Boi Store HR - tu dong deploy khi nhanh vps co commit moi
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+WorkingDirectory=/opt/boi-store
+# Script nam ngoai repo de khong bi ghi de khi reset --hard
+ExecStart=/usr/local/bin/boi-store-autodeploy
+TimeoutStartSec=900
+Nice=5

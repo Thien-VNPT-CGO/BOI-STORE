@@ -14,7 +14,8 @@
 | Cổng Node nội bộ | `127.0.0.1:3001` |
 | Reverse proxy + SSL | Nginx + Let's Encrypt (`certbot`) |
 | User chạy service | `boistore` (system user, không đăng nhập shell) |
-| Chế độ dữ liệu | `SEED_DEMO=false` — DB mới chỉ có tài khoản Admin, không có nhân viên/ca mẫu |
+| Dữ liệu khởi tạo | Chỉ có tài khoản Admin — **không có dữ liệu demo/mẫu** |
+| Tự động deploy | `boi-store-autodeploy.timer` — kiểm tra nhánh `vps` mỗi 1 phút |
 
 > Ứng dụng **BỐI SAFFRON Order Hub** tại `https://boi-saffron.duckdns.org` (`/opt/boi-saffron`, cổng 3100) **không bị ảnh hưởng** — dùng tên miền và thư mục riêng.
 
@@ -29,25 +30,51 @@ bash /opt/boi-store/deploy/deploy-vps.sh
 
 Script sẽ tự động:
 
-1. `git fetch` + `git reset --hard origin/vps`
+1. `git fetch` + `git reset --hard origin/vps` + `git clean -fd`
 2. Tạo user `boistore`, thư mục `/var/lib/boi-store` (quyền `700`)
 3. `npm ci` + `npm run build`
 4. Sinh `/etc/systemd/system/boi-store.service` từ `deploy/boi-store.service.tpl`
 5. Cấu hình Nginx `/etc/nginx/sites-available/boi-store` + xin chứng chỉ Let's Encrypt (webroot `/var/www/certbot`)
-6. Kiểm tra `http://127.0.0.1:3001/api/health` và `https://boi-store.duckdns.org/api/health`
+6. Cai auto-deploy: `/usr/local/bin/boi-store-autodeploy` + `boi-store-autodeploy.service` + `boi-store-autodeploy.timer`
+7. Kiểm tra `http://127.0.0.1:3001/api/health`, `https://boi-store.duckdns.org/api/health` rồi ghi mốc commit đã deploy vào `/var/lib/boi-store-autodeploy/deployed-sha`
 
-## 2. Cập nhật phiên bản mới
+## 2. Cập nhật phiên bản mới (TỰ ĐỘNG)
+
+Chỉ cần push code lên nhánh `vps`:
 
 ```bash
-# Từ máy local: push code mới lên nhánh vps
 git checkout vps
 git add -A && git commit -m "..." && git push origin vps
+```
 
-# Trên VPS (hoặc ssh từ xa)
+Trong vòng **khoảng 1 phút**, timer `boi-store-autodeploy.timer` trên VPS sẽ:
+
+- So commit mới nhất trên GitHub (`origin/vps`) với commit đã deploy (`/var/lib/boi-store-autodeploy/deployed-sha`) và `HEAD` hiện tại
+- Nếu khác → chạy `deploy/deploy-vps.sh` (fetch, build, restart service, health check, ghi mốc commit mới)
+
+Dữ liệu thật ở `/var/lib/boi-store/db.json` **không bị ghi đè** khi deploy.
+
+Deploy thủ công ngay lập tức (nếu không muốn chờ timer):
+
+```bash
 ssh ubm-vps "bash /opt/boi-store/deploy/deploy-vps.sh"
 ```
 
-Dữ liệu thật ở `/var/lib/boi-store/db.json` **không bị ghi đè** khi deploy.
+Xem hoạt động auto-deploy:
+
+```bash
+ssh ubm-vps "systemctl list-timers --all | grep boi-store"
+ssh ubm-vps "journalctl -u boi-store-autodeploy -n 50 --no-pager"
+cat /var/lib/boi-store-autodeploy/deployed-sha    # commit đã deploy
+git -C /opt/boi-store log --oneline -1            # commit hiện tại trên VPS
+```
+
+Tạm tắt / bật lại auto-deploy:
+
+```bash
+systemctl disable --now boi-store-autodeploy.timer   # tat
+systemctl enable --now boi-store-autodeploy.timer    # bat
+```
 
 ## 3. Tài khoản Admin
 
@@ -78,6 +105,7 @@ certbot renew --dry-run                      # kiểm tra gia hạn SSL tự đ�
 Toàn bộ dữ liệu thật nằm trong 1 file JSON:
 
 ```bash
+mkdir -p /root/backups
 # Sao lưu
 cp /var/lib/boi-store/db.json /root/backups/boi-store-db-$(date +%F-%H%M).json
 
