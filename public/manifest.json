@@ -1,0 +1,17 @@
+{
+  "name": "Bối Store — Quản lý Nhân sự & Tính lương",
+  "short_name": "Bối Store HR",
+  "description": "Ứng dụng chấm công làm ca, tăng ca tự duyệt và phiếu lương điện tử — CÔNG TY TNHH MOTLAB VIETNAM",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFFDF5",
+  "theme_color": "#C4161C",
+  "icons": [
+    {
+      "src": "/logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}
