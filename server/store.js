@@ -246,6 +246,12 @@ export function saveDb(db = cachedDb) {
   const tmpPath = `${DB_PATH}.tmp`;
   fs.writeFileSync(tmpPath, JSON.stringify(db, null, 2), 'utf-8');
   fs.renameSync(tmpPath, DB_PATH);
+  // db.json chua hash PIN/mat khau, token phien va PIN reset: chi owner doc/ghi
+  try {
+    fs.chmodSync(DB_PATH, 0o600);
+  } catch {
+    // Bo qua tren he thong file khong ho tro permission (Windows)
+  }
 }
 
 export function reconcileAutomatedTasks(db = loadDb()) {

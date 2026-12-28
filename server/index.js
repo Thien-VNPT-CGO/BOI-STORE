@@ -27,6 +27,8 @@ const __dirname = path.dirname(__filename);
 
 const app = express();
 const PORT = Number(process.env.PORT || 3001);
+// Production co the dat HOST=127.0.0.1 de chi Nginx noi bo truy cap duoc.
+const HOST = process.env.HOST || '0.0.0.0';
 
 app.use(cors());
 app.use(express.json({ limit: '4mb' }));
@@ -687,8 +689,8 @@ if (fs.existsSync(distDir)) {
   });
 }
 
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`\n🚀 Bối Store HR & Payroll API running at http://localhost:${PORT}`);
+app.listen(PORT, HOST, () => {
+  console.log(`\n🚀 Bối Store HR & Payroll API running at http://${HOST}:${PORT}`);
   if (initialDb.admin.mustChangePassword && initialDb.admin.initialGeneratedPassword) {
     console.log(
       `🔑 Mật khẩu Admin tự sinh lần đầu: ${initialDb.admin.initialGeneratedPassword} (username: admin)\n`
