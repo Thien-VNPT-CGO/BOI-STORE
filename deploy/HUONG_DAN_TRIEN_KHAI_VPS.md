@@ -35,7 +35,7 @@ Script sẽ tự động:
 3. `npm ci` + `npm run build`
 4. Sinh `/etc/systemd/system/boi-store.service` từ `deploy/boi-store.service.tpl`
 5. Cấu hình Nginx `/etc/nginx/sites-available/boi-store` + xin chứng chỉ Let's Encrypt (webroot `/var/www/certbot`)
-6. Cai auto-deploy: `/usr/local/bin/boi-store-autodeploy` + `boi-store-autodeploy.service` + `boi-store-autodeploy.timer`
+6. Cài auto-deploy: `/usr/local/bin/boi-store-autodeploy` + `boi-store-autodeploy.service` + `boi-store-autodeploy.timer`
 7. Kiểm tra `http://127.0.0.1:3001/api/health`, `https://boi-store.duckdns.org/api/health` rồi ghi mốc commit đã deploy vào `/var/lib/boi-store-autodeploy/deployed-sha`
 
 ## 2. Cập nhật phiên bản mới (TỰ ĐỘNG)
