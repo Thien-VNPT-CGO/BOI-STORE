@@ -12,6 +12,8 @@ User=__APP_USER__
 Group=__APP_USER__
 WorkingDirectory=__APP_DIR__
 Environment=NODE_ENV=production
+# Chi bind loopback: Nginx reverse proxy la diem vao duy nhat
+Environment=HOST=127.0.0.1
 Environment=PORT=__PORT__
 Environment=DATA_DIR=__DATA_DIR__
 # Production: DB moi chi tao tai khoan Admin, khong tao nhan vien / ca lam mau
