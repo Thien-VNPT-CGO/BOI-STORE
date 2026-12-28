@@ -31,9 +31,10 @@ Dữ liệu local mặc định nằm tại `server/data/db.json` (đã được
 | `PORT` | `3001` | Cổng HTTP của server |
 | `DATA_DIR` | `server/data` | Thư mục lưu `db.json` |
 | `DB_PATH` | `<DATA_DIR>/db.json` | Đường dẫn đầy đủ tới file DB (ưu tiên hơn `DATA_DIR`) |
-| `SEED_DEMO` | `true` | `false` = DB mới chỉ có tài khoản Admin, không tạo nhân viên/ca mẫu |
 
 Xem thêm `.env.example`.
+
+> **Không có dữ liệu mẫu:** DB mới khởi tạo chỉ có tài khoản Admin. Ứng dụng không tạo sẵn nhân viên, ca làm hay phiếu tăng ca demo; mọi dữ liệu đều do Admin tạo và nhân viên thao tác thật.
 
 ## Triển khai VPS
 
