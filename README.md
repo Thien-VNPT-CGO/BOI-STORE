@@ -27,6 +27,7 @@ Dữ liệu local mặc định nằm tại `server/data/db.json` (đã được
 
 | Biến | Mặc định | Ý nghĩa |
 | --- | --- | --- |
+| `HOST` | `0.0.0.0` | Địa chỉ bind (production đặt `127.0.0.1` sau Nginx) |
 | `PORT` | `3001` | Cổng HTTP của server |
 | `DATA_DIR` | `server/data` | Thư mục lưu `db.json` |
 | `DB_PATH` | `<DATA_DIR>/db.json` | Đường dẫn đầy đủ tới file DB (ưu tiên hơn `DATA_DIR`) |
