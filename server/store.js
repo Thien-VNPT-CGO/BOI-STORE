@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { getVNDateParts, PAYROLL_RULES } from './payroll.js';
+import { PAYROLL_RULES } from './payroll.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -15,9 +15,6 @@ const DB_PATH = process.env.DB_PATH
   ? path.resolve(process.env.DB_PATH)
   : path.join(DATA_DIR, 'db.json');
 const DB_DIR = path.dirname(DB_PATH);
-// Production dat SEED_DEMO=false de khoi tao DB that voi chi tai khoan Admin,
-// khong kem nhan vien / ca lam / tang ca mau.
-const SEED_DEMO = process.env.SEED_DEMO !== 'false';
 
 export function hashSecret(secret) {
   const salt = crypto.randomBytes(16).toString('hex');
@@ -53,149 +50,10 @@ export function normalizePhone(phone) {
   return String(phone || '').replace(/\D/g, '');
 }
 
-function createSeedDb() {
+// DB khoi tao sach: chi co tai khoan Admin, khong co du lieu mau/demo.
+function createInitialDb() {
   const initialAdminPassword = generateAdminPassword();
   const now = new Date();
-  const { monthStr } = getVNDateParts(now);
-
-  if (!SEED_DEMO) {
-    return {
-      admin: {
-        username: 'admin',
-        fullName: 'NGUYỄN THẾ HÙNG',
-        title: 'Giám Đốc',
-        passwordHash: hashSecret(initialAdminPassword),
-        initialGeneratedPassword: initialAdminPassword,
-        mustChangePassword: true,
-        updatedAt: now.toISOString(),
-      },
-      employees: [],
-      shifts: [],
-      overtimeRequests: [],
-      payslips: [],
-      sessions: {},
-    };
-  }
-
-  const emp1Id = 'emp-001';
-  const emp2Id = 'emp-002';
-
-  const employees = [
-    {
-      id: emp1Id,
-      code: 'NV001',
-      fullName: 'Nguyễn Minh Anh',
-      phone: '0901234567',
-      position: 'Nhân viên Sale',
-      pinHash: hashSecret('0000'),
-      mustChangePin: true,
-      hasCompletedOnboarding: false,
-      resetPinPlain: null,
-      resetPinAt: null,
-      isActive: true,
-      createdAt: now.toISOString(),
-    },
-    {
-      id: emp2Id,
-      code: 'NV002',
-      fullName: 'Trần Quốc Bảo',
-      phone: '0907654321',
-      position: 'Nhân viên Sale',
-      pinHash: hashSecret('1234'),
-      mustChangePin: false,
-      hasCompletedOnboarding: true,
-      resetPinPlain: null,
-      resetPinAt: null,
-      isActive: true,
-      createdAt: now.toISOString(),
-    },
-  ];
-
-  // Seed realistic shifts for current month so payroll & progress bars are immediately meaningful
-  const shifts = [];
-  const [yearNum, monthNum] = monthStr.split('-').map(Number);
-
-  // Employee 1: 12 completed shifts (72h)
-  for (let day = 1; day <= 12; day++) {
-    const dStr = `${yearNum}-${String(monthNum).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-    const checkIn = new Date(`${dStr}T08:00:00+07:00`);
-    const checkOut = new Date(checkIn.getTime() + PAYROLL_RULES.SHIFT_DURATION_MS);
-    shifts.push({
-      id: `sh-seed-1-${day}`,
-      employeeId: emp1Id,
-      date: dStr,
-      month: monthStr,
-      checkInAt: checkIn.toISOString(),
-      expectedCheckOutAt: checkOut.toISOString(),
-      checkOutAt: checkOut.toISOString(),
-      hours: PAYROLL_RULES.SHIFT_HOURS,
-      status: 'COMPLETED',
-      autoCheckedOut: true,
-    });
-  }
-
-  // Employee 2: 29 completed shifts (174h) + 12h OT = 186h (hits 180h +1tr bonus!)
-  for (let day = 1; day <= 29; day++) {
-    const dStr = `${yearNum}-${String(monthNum).padStart(2, '0')}-${String(Math.min(day, 28)).padStart(2, '0')}`;
-    const startHour = day === 29 ? '14:00:00' : '08:00:00';
-    const checkIn = new Date(`${dStr}T${startHour}+07:00`);
-    const checkOut = new Date(checkIn.getTime() + PAYROLL_RULES.SHIFT_DURATION_MS);
-    shifts.push({
-      id: `sh-seed-2-${day}`,
-      employeeId: emp2Id,
-      date: dStr,
-      month: monthStr,
-      checkInAt: checkIn.toISOString(),
-      expectedCheckOutAt: checkOut.toISOString(),
-      checkOutAt: checkOut.toISOString(),
-      hours: PAYROLL_RULES.SHIFT_HOURS,
-      status: 'COMPLETED',
-      autoCheckedOut: true,
-    });
-  }
-
-  const overtimeRequests = [
-    {
-      id: 'ot-seed-1',
-      employeeId: emp1Id,
-      date: `${monthStr}-10`,
-      month: monthStr,
-      hours: 3,
-      note: 'Hỗ trợ kiểm kho cuối tuần',
-      status: 'APPROVED',
-      createdAt: new Date(`${monthStr}-10T14:05:00+07:00`).toISOString(),
-      autoApproveAt: new Date(`${monthStr}-10T14:06:00+07:00`).toISOString(),
-      approvedAt: new Date(`${monthStr}-10T14:06:00+07:00`).toISOString(),
-      approvedBy: 'AUTO_60S',
-    },
-    {
-      id: 'ot-seed-2',
-      employeeId: emp2Id,
-      date: `${monthStr}-15`,
-      month: monthStr,
-      hours: 6,
-      note: 'Tăng ca ngày sale lớn',
-      status: 'APPROVED',
-      createdAt: new Date(`${monthStr}-15T14:10:00+07:00`).toISOString(),
-      autoApproveAt: new Date(`${monthStr}-15T14:11:00+07:00`).toISOString(),
-      approvedAt: new Date(`${monthStr}-15T14:11:00+07:00`).toISOString(),
-      approvedBy: 'AUTO_60S',
-    },
-    {
-      id: 'ot-seed-3',
-      employeeId: emp2Id,
-      date: `${monthStr}-20`,
-      month: monthStr,
-      hours: 6,
-      note: 'Hỗ trợ nhập hàng mới',
-      status: 'APPROVED',
-      createdAt: new Date(`${monthStr}-20T14:10:00+07:00`).toISOString(),
-      autoApproveAt: new Date(`${monthStr}-20T14:11:00+07:00`).toISOString(),
-      approvedAt: new Date(`${monthStr}-20T14:11:00+07:00`).toISOString(),
-      approvedBy: 'AUTO_60S',
-    },
-  ];
-
   return {
     admin: {
       username: 'admin',
@@ -206,12 +64,66 @@ function createSeedDb() {
       mustChangePassword: true,
       updatedAt: now.toISOString(),
     },
-    employees,
-    shifts,
-    overtimeRequests,
+    employees: [],
+    shifts: [],
+    overtimeRequests: [],
     payslips: [],
     sessions: {},
   };
+}
+
+// Xoa sach du lieu demo cua cac phien ban cu (neu DB cu con sot lai):
+// - Nhan vien mau: emp-001 (Nguyen Minh Anh), emp-002 (Tran Quoc Bao)
+// - Ca lam mau: id bat dau bang "sh-seed-"
+// - Phieu tang ca mau: id bat dau bang "ot-seed-"
+// - Phieu luong / phien dang nhap cua nhan vien mau
+function stripLegacyDemoData(db) {
+  let changed = false;
+
+  const demoEmployeeIds = new Set(['emp-001', 'emp-002']);
+
+  const normalizeArray = (key) => {
+    if (!Array.isArray(db[key])) {
+      db[key] = [];
+      changed = true;
+    }
+  };
+  normalizeArray('employees');
+  normalizeArray('shifts');
+  normalizeArray('overtimeRequests');
+  normalizeArray('payslips');
+  if (!db.sessions || typeof db.sessions !== 'object' || Array.isArray(db.sessions)) {
+    db.sessions = {};
+    changed = true;
+  }
+
+  const beforeEmployees = db.employees.length;
+  db.employees = db.employees.filter((e) => !demoEmployeeIds.has(e?.id));
+  if (db.employees.length !== beforeEmployees) changed = true;
+
+  const filterRecords = (key, idPrefixes = []) => {
+    const before = db[key].length;
+    db[key] = db[key].filter((record) => {
+      const id = String(record?.id || '');
+      if (idPrefixes.some((prefix) => id.startsWith(prefix))) return false;
+      if (demoEmployeeIds.has(record?.employeeId)) return false;
+      return true;
+    });
+    if (db[key].length !== before) changed = true;
+  };
+
+  filterRecords('shifts', ['sh-seed-']);
+  filterRecords('overtimeRequests', ['ot-seed-']);
+  filterRecords('payslips');
+
+  for (const [token, session] of Object.entries(db.sessions)) {
+    if (demoEmployeeIds.has(session?.userId)) {
+      delete db.sessions[token];
+      changed = true;
+    }
+  }
+
+  return changed;
 }
 
 let cachedDb = null;
@@ -222,17 +134,22 @@ export function loadDb() {
     fs.mkdirSync(DB_DIR, { recursive: true });
   }
   if (!fs.existsSync(DB_PATH)) {
-    cachedDb = createSeedDb();
+    cachedDb = createInitialDb();
     saveDb(cachedDb);
     return cachedDb;
   }
   try {
     const raw = fs.readFileSync(DB_PATH, 'utf-8');
     cachedDb = JSON.parse(raw);
-    if (!cachedDb.sessions) cachedDb.sessions = {};
+    if (!cachedDb.sessions || typeof cachedDb.sessions !== 'object' || Array.isArray(cachedDb.sessions)) {
+      cachedDb.sessions = {};
+    }
+    if (stripLegacyDemoData(cachedDb)) {
+      saveDb(cachedDb);
+    }
     return cachedDb;
   } catch {
-    cachedDb = createSeedDb();
+    cachedDb = createInitialDb();
     saveDb(cachedDb);
     return cachedDb;
   }

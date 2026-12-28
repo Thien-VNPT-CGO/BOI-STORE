@@ -183,7 +183,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ bootstrap, onLoginSuccess 
                       inputMode="tel"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      placeholder="VD: 0901234567"
+                      placeholder="Nhập số điện thoại nhân viên"
                       className="w-full pl-10 pr-4 py-3.5 rounded-2xl border border-zinc-200 focus:border-[#C4161C] focus:ring-2 focus:ring-red-100 outline-none text-sm font-semibold"
                       required
                     />
@@ -224,7 +224,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ bootstrap, onLoginSuccess 
                   {loading ? 'Đang đăng nhập...' : 'Đăng nhập Nhân viên'}
                 </button>
 
-                <div className="flex items-center justify-between pt-1">
+                <div className="flex items-center pt-1">
                   <button
                     type="button"
                     onClick={() => {
@@ -237,16 +237,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({ bootstrap, onLoginSuccess 
                   >
                     <RefreshCw className="w-3.5 h-3.5" />
                     Quên / Reset mã PIN?
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setPhone('0901234567');
-                      setPin('0000');
-                    }}
-                    className="text-[11px] font-semibold text-zinc-400 hover:text-zinc-700"
-                  >
-                    Điền thử NV mẫu
                   </button>
                 </div>
               </form>
